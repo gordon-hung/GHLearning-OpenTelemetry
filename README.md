@@ -1,54 +1,78 @@
-# GHLearning-OpenTelemetry
-[![GitHub Actions GHLearning-OpenTelemetry](https://github.com/gordon-hung/GHLearning-OpenTelemetry/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/GHLearning-OpenTelemetry/actions/workflows/dotnet.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/gordon-hung/GHLearning-OpenTelemetry)
+# ghlearning-opentelemetry
 
-OpenTelemetry is a collection of APIs, SDKs, and tools. Use it to instrument, generate, collect, and export telemetry data (metrics, logs, and traces) to help you analyze your software’s performance and behavior.
+**English** | [繁體中文](README.zh-TW.md)
 
-## OpenTelemetry Infrastructure
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/OpenTelemetry.png)
-## Docker
+OpenTelemetry is a collection of APIs, SDKs and tools. Use it to instrument, generate, collect and export telemetry data (metrics, logs and traces) to help you analyse your software's performance and behaviour.
+
+This repository contains an ASP.NET Core sample app (`GHLearning.OpenTelemetrySample`) and a Docker Compose stack that receives its telemetry through an **OpenTelemetry Collector** and fans it out to several back ends.
+
+## Architecture
+
+![OpenTelemetry infrastructure](Images/OpenTelemetry.png)
+
+The app exports logs, metrics and traces over OTLP/gRPC (`UseOtlpExporter`) to the collector. The collector pipelines in `otel-collector/otel-collector-config.yaml` are:
+
+| Signal | Collector exporters |
+|---|---|
+| Traces | Jaeger, Tempo |
+| Logs | Seq, Loki, Fluent Bit, Elasticsearch |
+| Metrics | `debug` |
+
+The app adds ASP.NET Core, HttpClient, EF Core, runtime and process instrumentation, plus correlation IDs (`CorrelationId` package, `CorrelationMiddleware`) and a `TraceMiddleware`.
+
+## Run with Docker
+
 ```sh
-docker-compose up -d --build 
+docker compose up -d --build
 ```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Docker.png)
 
-## App
-```sh
-http://localhost:8080/swagger
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Swagger.png)
+![Docker](Images/Docker.png)
+
+| Service | URL |
+|---|---|
+| App (Swagger) | http://localhost:8080/swagger |
+| Jaeger | http://localhost:16686 |
+| Kibana | http://localhost:5601 |
+| Seq | http://localhost:8081 |
+| Grafana (Loki, Tempo) | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| cAdvisor | http://localhost:8090 |
+| Gatus | http://localhost:8088 |
+
+The compose file also starts the collector (`4317` gRPC, `4318` HTTP), Elasticsearch, Fluent Bit and Node Exporter. Grafana data sources and dashboards are provisioned from `grafana/`.
+
+### App
+
+![Swagger](Images/Swagger.png)
+
+Endpoints: `GET /api/WeatherForecast`, `GET /api/Info`, `/live`, `/healthz`, `/scalar/v1`.
 
 ### Jaeger
-```sh
-http://localhost:16686/
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Jaeger.png)
+![Jaeger](Images/Jaeger.png)
 
 ### Kibana
-```sh
-http://localhost:5601/
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Kibana.png)
+![Kibana](Images/Kibana.png)
 
 ### Seq
-```sh
-http://localhost:8081/
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Seq.png)
+![Seq](Images/Seq.png)
 
 ### Loki
-```sh
-http://localhost:3000/
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Loki.png)
+![Loki](Images/Loki.png)
 
-### Cadvisor
-```sh
-http://localhost:8090/
-```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Cadvisor.png)
+### cAdvisor
+![cAdvisor](Images/Cadvisor.png)
 
 ### Gatus
-```sh
-http://localhost:8088/
+![Gatus](Images/Gatus.png)
+
+## Run locally
+
+Prerequisite: [.NET 11 SDK](https://dotnet.microsoft.com/download). Set `OtelExporterOtlpEndpoint` in `appsettings.json` to a running collector.
+
+```bash
+dotnet run --project src/GHLearning.OpenTelemetrySample
 ```
-![image](https://github.com/gordon-hung/opentelemetry-sample/blob/master/Images/Gatus.png)
+
+## For AI agents
+
+See [AGENTS.md](AGENTS.md) for repository conventions and commands.
