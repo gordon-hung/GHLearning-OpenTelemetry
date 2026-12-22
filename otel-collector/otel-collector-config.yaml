@@ -8,7 +8,7 @@ receivers:
         cors:
           allowed_origins: "http://localhost:8082"
           allowed_headers: "*"
-  fluentforward:
+  fluent_forward:
     endpoint: 0.0.0.0:24224
   prometheus:
     config:
@@ -25,28 +25,28 @@ exporters:
     tls:
       insecure: true
     logs_index: ""
-    logs_dynamic_index:
-        enabled: true
+    mapping:
+        allowed_modes: [ none ]
     logstash_format:
         enabled: true
         date_format: "%Y-%m-%d"
-  otlp/jaeger:
-    endpoint: jaeger-collector:4317
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
     tls:
       insecure: true
-  otlp/tempo:
+  otlp_grpc/tempo:
     endpoint: tempo:4317
     tls:
       insecure: true
-  otlphttp/seq:
+  otlp_http/seq:
     endpoint: http://seq:5341/ingest/otlp/
     tls:
       insecure: true
-  otlphttp/loki:
+  otlp_http/loki:
     endpoint: http://loki:3100/otlp/
     tls:
       insecure: true
-  otlphttp/fluentd:
+  otlp_http/fluentd:
     endpoint: http://fluentbit:4318
     timeout: 10s
 extensions:
@@ -68,7 +68,7 @@ processors:
   resource:
     attributes:
       - action: upsert
-        key: "elasticsearch.index.prefix"
+        key: "elasticsearch.index"
         from_attribute: "service.name"
 service:
   telemetry:
@@ -87,15 +87,15 @@ service:
     logs:
       receivers:
       - otlp
-      - fluentforward
+      - fluent_forward
       processors:
       - memory_limiter
       - resource
       - batch
       exporters:
-      - otlphttp/seq
-      - otlphttp/loki
-      - otlphttp/fluentd
+      - otlp_http/seq
+      - otlp_http/loki
+      - otlp_http/fluentd
       - elasticsearch
     metrics:
       receivers:
@@ -112,5 +112,5 @@ service:
       - memory_limiter
       - batch
       exporters:
-      - otlp/jaeger
-      - otlp/tempo
+      - otlp_grpc/jaeger
+      - otlp_grpc/tempo

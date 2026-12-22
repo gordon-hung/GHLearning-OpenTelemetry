@@ -43,6 +43,10 @@ docker compose up -d --build
 
 The compose file also starts the collector (`4317` gRPC, `4318` HTTP), Elasticsearch, Fluent Bit and Node Exporter. Grafana data sources and dashboards are provisioned from `grafana/`.
 
+Jaeger runs as the single v2 image (`jaegertracing/jaeger`), configured in `jaeger/config.yaml` with Elasticsearch as storage. Seq starts without authentication (`SEQ_FIRSTRUN_NOAUTHENTICATION`), for local use only.
+
+> **Upgrading an existing environment:** Elasticsearch 9 cannot open data written by 8.16. Either remove the old volumes with `docker compose down -v` (this deletes all stored telemetry), or start Elasticsearch 8.19 once before moving to 9. The former `jaeger-collector` and `jaeger-query` containers are replaced by `jaeger`; add `--remove-orphans` to `docker compose up` to clean them up.
+
 ### App
 
 ![Swagger](Images/Swagger.png)
@@ -77,6 +81,16 @@ dotnet run --project src/GHLearning.OpenTelemetrySample
 ```
 
 No collector is needed for the tests: the app runs in memory with the OpenTelemetry exporters turned off.
+
+### Vue front end
+
+`vue-opentelemetry-sample` is a Vue 3 app that sends browser traces to the collector at `http://localhost:4318`. The collector only accepts browser requests from `http://localhost:8082`, and the page calls the API at `https://localhost:7266`.
+
+```bash
+cd vue-opentelemetry-sample
+npm install
+npm run serve -- --port 8082
+```
 
 ## For AI agents
 

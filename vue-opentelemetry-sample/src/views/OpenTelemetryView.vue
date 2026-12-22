@@ -79,13 +79,14 @@ export default {
       // 使用 tracer 來創建 span  
       const span = tracer.startSpan('OpenTelemetryView.vue');
 
+      const spanContext = span.spanContext();
       const correlationId=uuidv4()
       span.setAttribute('X-Correlation-Id', correlationId);
       try {
         const config = {
           headers: {
             'X-Correlation-Id': correlationId, // 加入 X-Correlation-Id
-            'traceparent':'00-' + span._spanContext.traceId + '-' + span._spanContext.spanId +'-'+ span._spanContext.traceFlags.toString().padStart(2, "0") ,
+            'traceparent':'00-' + spanContext.traceId + '-' + spanContext.spanId +'-'+ spanContext.traceFlags.toString().padStart(2, "0") ,
           }};
 
         // 發送請求並記錄請求的 headers

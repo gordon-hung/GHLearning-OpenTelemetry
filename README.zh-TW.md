@@ -43,6 +43,10 @@ docker compose up -d --build
 
 Compose 也會啟動 collector（`4317` gRPC、`4318` HTTP）、Elasticsearch、Fluent Bit 與 Node Exporter。Grafana 的資料來源與儀表板由 `grafana/` 自動佈建。
 
+Jaeger 使用 v2 單一映像（`jaegertracing/jaeger`），設定檔為 `jaeger/config.yaml`，以 Elasticsearch 儲存。Seq 啟動時不需登入（`SEQ_FIRSTRUN_NOAUTHENTICATION`），僅供本機使用。
+
+> **升級既有環境：** Elasticsearch 9 無法直接開啟 8.16 寫入的資料。請用 `docker compose down -v` 移除舊的 volume（會刪除所有已儲存的遙測資料），或先啟動一次 Elasticsearch 8.19 再升到 9。原本的 `jaeger-collector` 與 `jaeger-query` 容器已由 `jaeger` 取代，執行 `docker compose up` 時加上 `--remove-orphans` 即可清除。
+
 ### 應用程式
 
 ![Swagger](Images/Swagger.png)
@@ -77,6 +81,16 @@ dotnet run --project src/GHLearning.OpenTelemetrySample
 ```
 
 執行測試不需要 collector：應用程式在記憶體內執行，並關閉 OpenTelemetry 匯出。
+
+### Vue 前端
+
+`vue-opentelemetry-sample` 是 Vue 3 應用程式，會把瀏覽器的追蹤送到 `http://localhost:4318` 的 collector。Collector 只接受來自 `http://localhost:8082` 的瀏覽器請求，頁面則呼叫 `https://localhost:7266` 的 API。
+
+```bash
+cd vue-opentelemetry-sample
+npm install
+npm run serve -- --port 8082
+```
 
 ## 給 AI agent
 

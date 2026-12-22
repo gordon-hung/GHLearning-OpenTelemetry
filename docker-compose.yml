@@ -15,10 +15,11 @@ services:
         - opentelemetry-collector
 
   seq:
-    image: datalust/seq:2024.3
+    image: datalust/seq:2026.2
     container_name: otel-seq
     environment:
         - ACCEPT_EULA=Y
+        - SEQ_FIRSTRUN_NOAUTHENTICATION=true
     volumes:
         - seq-data:/data
     ports:
@@ -30,7 +31,7 @@ services:
     restart: always
 
   opentelemetry-collector:
-    image: otel/opentelemetry-collector-contrib:0.117.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     container_name: otel-opentelemetry-collector
     volumes:
         - ./otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
@@ -44,7 +45,7 @@ services:
     restart: unless-stopped
 
   fluentbit:
-    image: fluent/fluent-bit:3.2.10
+    image: fluent/fluent-bit:5.2.2
     container_name: otel-fluentbit
     volumes:
         - ./Fluent-Bit:/fluent-bit/etc
@@ -55,7 +56,7 @@ services:
     restart: unless-stopped
 
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:3.7.11
     container_name: otel-loki
     command: -config.file=/etc/loki/local-config.yaml
     ports:
@@ -67,7 +68,7 @@ services:
     restart: unless-stopped
     
   tempo:
-    image: grafana/tempo:main-d528a28
+    image: grafana/tempo:3.1.2
     container_name: otel-tempo
     command: [ "-config.file=/etc/tempo.yaml" ]
     volumes:
@@ -82,7 +83,7 @@ services:
     restart: unless-stopped
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.16.1
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     container_name: otel-elasticsearch
     environment:
         - cluster.name=jaeger-cluster
@@ -100,51 +101,25 @@ services:
         - otel-nat
     restart: on-failure
 
-  jaeger-collector:
-    image: jaegertracing/jaeger-collector:1.63.0
-    container_name: otel-jaeger-collector
-    environment:
-      - SPAN_STORAGE_TYPE=elasticsearch
-    command: [
-      "--es.server-urls=http://elasticsearch:9200",
-      "--es.num-shards=1",
-      "--es.num-replicas=0",
-      "--log-level=error"
-    ]
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    container_name: otel-jaeger
+    command: [ "--config=/etc/jaeger/config.yaml" ]
+    volumes:
+        - ./jaeger/config.yaml:/etc/jaeger/config.yaml:ro
     ports:
-        - "14269:14269"
-        - "14268:14268"
-        - "14267:14267"
-        - "14250:14250"
-        - "9411:9411"
+        - "16686:16686" # UI
+        - "14268:14268" # Jaeger thrift over HTTP
+        - "14250:14250" # Jaeger gRPC
+        - "9411:9411"   # Zipkin
     networks:
         - otel-nat
     depends_on:
         - elasticsearch
     restart: on-failure
-    
-  jaeger-query:
-    image: jaegertracing/jaeger-query:1.63.0
-    container_name: otel-jaeger-query
-    environment:
-      - SPAN_STORAGE_TYPE=elasticsearch
-      - no_proxy=localhost
-    command: [
-      "--es.server-urls=http://elasticsearch:9200",
-      "--span-storage.type=elasticsearch",
-      "--log-level=debug"
-    ]
-    ports:
-      - "16686:16686"
-      - "16687:16687"
-    networks:
-        - otel-nat
-    depends_on:
-        - jaeger-collector
-    restart: on-failure
-    
+
   kibana:
-    image: docker.elastic.co/kibana/kibana:8.16.1
+    image: docker.elastic.co/kibana/kibana:9.6.0
     container_name: otel-kibana
     environment:
       # remember the container_name for elasticsearch?
@@ -162,7 +137,7 @@ services:
     restart: on-failure
     
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    image: ghcr.io/google/cadvisor:0.61.1
     container_name: otel-cadvisor
     volumes: 
         - "/:/rootfs"
@@ -180,7 +155,7 @@ services:
     restart: unless-stopped  
     
   node-exporter:
-    image: prom/node-exporter:v1.9.0
+    image: prom/node-exporter:v1.13.1
     container_name: otel-node-exporter
     command:
         - '--path.procfs=/host/proc'
@@ -202,7 +177,7 @@ services:
     restart: unless-stopped  
         
   prometheus:
-    image: prom/prometheus:v3.0.1
+    image: prom/prometheus:v3.17.0
     container_name: otel-prometheus
     volumes:
         - "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
@@ -214,7 +189,7 @@ services:
     restart: unless-stopped  
     
   grafana:
-    image: grafana/grafana-oss:11.3.1
+    image: grafana/grafana:13.4.1
     container_name: otel-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin
@@ -231,7 +206,7 @@ services:
     restart: unless-stopped
     
   gatus:
-    image: docker.io/twinproduction/gatus:v5.17.0
+    image: docker.io/twinproduction/gatus:v5.38.0
     container_name: otel-gatus
     user: '999:999'
     volumes:

@@ -5,7 +5,8 @@ import elementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 
 // OpenTelemetry 相關導入
-import { ConsoleSpanExporter,SimpleSpanProcessor, WebTracerProvider } from '@opentelemetry/sdk-trace-web';
+import { context, propagation, trace } from '@opentelemetry/api';
+import { ConsoleSpanExporter, SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { ZoneContextManager } from '@opentelemetry/context-zone';
@@ -23,24 +24,21 @@ const resource = resourceFromAttributes({
 });
 
 // 初始化 OpenTelemetry Tracer
-const provider = new WebTracerProvider({
-  // 設置服務名稱
-  serviceName: 'opentelemetry-sample-web',
+const provider = new TracerProvider({
   resource:resource,
   // 使用 SimpleSpanProcessor 並將其加入提供者配置
   spanProcessors: [
-    new SimpleSpanProcessor(new OTLPTraceExporter({ 
-      url: 'http://localhost:4318/v1/traces' })),
-    new SimpleSpanProcessor(new ConsoleSpanExporter())
+    new SimpleSpanProcessor({ exporter: new OTLPTraceExporter({
+      url: 'http://localhost:4318/v1/traces' }) }),
+    new SimpleSpanProcessor({ exporter: new ConsoleSpanExporter() })
   ]
 });
 
 // 註冊提供者
-provider.register({
-  // Changing default contextManager to use ZoneContextManager - supports asynchronous operations - optional
-  contextManager: new ZoneContextManager(),
-  propagator: new B3Propagator(),
-});
+trace.setGlobalTracerProvider(provider);
+// ZoneContextManager 支援非同步操作，需先啟用
+context.setGlobalContextManager(new ZoneContextManager().enable());
+propagation.setGlobalPropagator(new B3Propagator());
 
 // Registering instrumentations
 registerInstrumentations({
