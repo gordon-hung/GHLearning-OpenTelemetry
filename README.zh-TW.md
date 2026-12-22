@@ -1,5 +1,7 @@
 # ghlearning-opentelemetry
 
+[![.NET](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml) [![codecov](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry/graph/badge.svg)](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry)
+
 [English](README.md) | **繁體中文**
 
 OpenTelemetry 是一組 API、SDK 與工具，用來檢測、產生、收集並匯出遙測資料（指標、記錄與追蹤），協助分析軟體的效能與行為。
@@ -70,8 +72,11 @@ Compose 也會啟動 collector（`4317` gRPC、`4318` HTTP）、Elasticsearch、
 需求：[.NET 11 SDK](https://dotnet.microsoft.com/download)。將 `appsettings.json` 中的 `OtelExporterOtlpEndpoint` 指向執行中的 collector。
 
 ```bash
+dotnet test
 dotnet run --project src/GHLearning.OpenTelemetrySample
 ```
+
+執行測試不需要 collector：應用程式在記憶體內執行，並關閉 OpenTelemetry 匯出。
 
 ## 給 AI agent
 

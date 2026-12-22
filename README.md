@@ -1,5 +1,7 @@
 # ghlearning-opentelemetry
 
+[![.NET](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml) [![codecov](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry/graph/badge.svg)](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry)
+
 **English** | [繁體中文](README.zh-TW.md)
 
 OpenTelemetry is a collection of APIs, SDKs and tools. Use it to instrument, generate, collect and export telemetry data (metrics, logs and traces) to help you analyse your software's performance and behaviour.
@@ -70,8 +72,11 @@ Endpoints: `GET /api/WeatherForecast`, `GET /api/Info`, `/live`, `/healthz`, `/s
 Prerequisite: [.NET 11 SDK](https://dotnet.microsoft.com/download). Set `OtelExporterOtlpEndpoint` in `appsettings.json` to a running collector.
 
 ```bash
+dotnet test
 dotnet run --project src/GHLearning.OpenTelemetrySample
 ```
+
+No collector is needed for the tests: the app runs in memory with the OpenTelemetry exporters turned off.
 
 ## For AI agents
 
