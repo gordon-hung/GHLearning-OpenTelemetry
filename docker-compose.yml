@@ -48,7 +48,7 @@ services:
     image: fluent/fluent-bit:5.2.2
     container_name: otel-fluentbit
     volumes:
-        - ./Fluent-Bit:/fluent-bit/etc
+        - ./fluent-bit:/fluent-bit/etc
     networks:
         - otel-nat
     depends_on:
@@ -179,6 +179,10 @@ services:
   prometheus:
     image: prom/prometheus:v3.17.0
     container_name: otel-prometheus
+    command:
+        - '--config.file=/etc/prometheus/prometheus.yml'
+        - '--storage.tsdb.path=/prometheus'
+        - '--web.enable-remote-write-receiver' # Tempo writes its generated metrics here
     volumes:
         - "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
         - prometheus-data:/prometheus

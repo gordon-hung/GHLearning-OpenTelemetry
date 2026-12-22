@@ -38,6 +38,7 @@ CI runs on GitHub Actions: `.github/workflows/codecov.yml`, `.github/workflows/d
 ## Docker Compose and front end
 
 - Pin every image in `docker-compose.yml` to a specific version; do not use `latest`. After changing a version, start the stack and check that data reaches each back end: a config that validates can still fail at run time.
+- Dashboards in `grafana/dashboards/` are provisioned from files, so `${DS_*}` placeholders are not replaced. Refer to the data source by name (`prometheus`, `loki`, `tempo`).
 - Keep Elasticsearch and Kibana on the same version.
 - `vue-opentelemetry-sample` uses Vue CLI 5, which limits `eslint` to 8.x, `eslint-plugin-vue` to 9.x and `@babel/*` to 7.x. Check changes with `npm run lint -- --no-fix` and `npm run build`.
 

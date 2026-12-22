@@ -7,7 +7,7 @@ scrape_configs:
       - targets: ["localhost:9090"]
   - job_name: 'otel-collector-metrics'
     static_configs:
-      - targets: ['otel-collector:8889']
+      - targets: ['opentelemetry-collector:8889']
   - job_name: 'cadvisor'
     static_configs:
       - targets: ['cadvisor:8080']

@@ -1,14 +1,4 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_GRAFANACLOUD-SS3RG3-LOGS",
-      "label": "grafanacloud-ss3rg3-logs",
-      "description": "",
-      "type": "datasource",
-      "pluginId": "loki",
-      "pluginName": "Loki"
-    }
-  ],
   "__elements": {},
   "__requires": [
     {
@@ -63,7 +53,7 @@
     {
       "datasource": {
         "type": "loki",
-        "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+        "uid": "loki"
       },
       "fieldConfig": {
         "defaults": {
@@ -136,7 +126,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "sum(count_over_time({namespace=~\"$namespace\", pod=~\"$pod\"} |~ \"$search\"[$__interval]))",
@@ -149,7 +139,7 @@
     {
       "datasource": {
         "type": "loki",
-        "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+        "uid": "loki"
       },
       "gridPos": {
         "h": 16,
@@ -172,7 +162,7 @@
         {
           "datasource": {
             "type": "loki",
-            "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+            "uid": "loki"
           },
           "editorMode": "code",
           "expr": "{namespace=~\"$namespace\", pod=~\"$pod\"} |~ \"(?i)$search\"",
@@ -195,7 +185,7 @@
         "current": {},
         "datasource": {
           "type": "loki",
-          "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+          "uid": "loki"
         },
         "definition": "",
         "hide": 0,
@@ -221,7 +211,7 @@
         "current": {},
         "datasource": {
           "type": "loki",
-          "uid": "${DS_GRAFANACLOUD-SS3RG3-LOGS}"
+          "uid": "loki"
         },
         "definition": "",
         "hide": 0,

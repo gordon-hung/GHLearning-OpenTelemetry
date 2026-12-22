@@ -18,7 +18,7 @@ The app exports logs, metrics and traces over OTLP/gRPC (`UseOtlpExporter`) to t
 |---|---|
 | Traces | Jaeger, Tempo |
 | Logs | Seq, Loki, Fluent Bit, Elasticsearch |
-| Metrics | `debug` |
+| Metrics | Prometheus (scraped on `8889`), `debug` |
 
 The app adds ASP.NET Core, HttpClient, EF Core, runtime and process instrumentation, plus correlation IDs (`CorrelationId` package, `CorrelationMiddleware`) and a `TraceMiddleware`.
 
@@ -41,7 +41,7 @@ docker compose up -d --build
 | cAdvisor | http://localhost:8090 |
 | Gatus | http://localhost:8088 |
 
-The compose file also starts the collector (`4317` gRPC, `4318` HTTP), Elasticsearch, Fluent Bit and Node Exporter. Grafana data sources and dashboards are provisioned from `grafana/`.
+The compose file also starts the collector (`4317` gRPC, `4318` HTTP), Elasticsearch, Fluent Bit and Node Exporter. Grafana data sources and dashboards (`grafana/dashboards/`) are provisioned from `grafana/`. Tempo also writes service-graph and span metrics to Prometheus.
 
 Jaeger runs as the single v2 image (`jaegertracing/jaeger`), configured in `jaeger/config.yaml` with Elasticsearch as storage. Seq starts without authentication (`SEQ_FIRSTRUN_NOAUTHENTICATION`), for local use only.
 

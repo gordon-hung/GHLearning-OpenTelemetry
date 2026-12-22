@@ -18,7 +18,7 @@ OpenTelemetry 是一組 API、SDK 與工具，用來檢測、產生、收集並�
 |---|---|
 | 追蹤 | Jaeger、Tempo |
 | 記錄 | Seq、Loki、Fluent Bit、Elasticsearch |
-| 指標 | `debug` |
+| 指標 | Prometheus（由 `8889` 抓取）、`debug` |
 
 應用程式加入 ASP.NET Core、HttpClient、EF Core、runtime 與 process 檢測，並提供 Correlation ID（`CorrelationId` 套件、`CorrelationMiddleware`）與 `TraceMiddleware`。
 
@@ -41,7 +41,7 @@ docker compose up -d --build
 | cAdvisor | http://localhost:8090 |
 | Gatus | http://localhost:8088 |
 
-Compose 也會啟動 collector（`4317` gRPC、`4318` HTTP）、Elasticsearch、Fluent Bit 與 Node Exporter。Grafana 的資料來源與儀表板由 `grafana/` 自動佈建。
+Compose 也會啟動 collector（`4317` gRPC、`4318` HTTP）、Elasticsearch、Fluent Bit 與 Node Exporter。Grafana 的資料來源與儀表板（`grafana/dashboards/`）由 `grafana/` 自動佈建。Tempo 也會把服務關係圖與 span 指標寫入 Prometheus。
 
 Jaeger 使用 v2 單一映像（`jaegertracing/jaeger`），設定檔為 `jaeger/config.yaml`，以 Elasticsearch 儲存。Seq 啟動時不需登入（`SEQ_FIRSTRUN_NOAUTHENTICATION`），僅供本機使用。
 

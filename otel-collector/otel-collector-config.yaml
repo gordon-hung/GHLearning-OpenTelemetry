@@ -20,6 +20,8 @@ receivers:
           - 0.0.0.0:8888
 exporters:
   debug:
+  prometheus:
+    endpoint: 0.0.0.0:8889
   elasticsearch:
     endpoint: http://elasticsearch:9200
     tls:
@@ -105,6 +107,7 @@ service:
       - batch
       exporters:
       - debug
+      - prometheus
     traces:
       receivers:
       - otlp
