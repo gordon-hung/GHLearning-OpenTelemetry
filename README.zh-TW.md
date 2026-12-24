@@ -1,6 +1,6 @@
-# ghlearning-opentelemetry
+# ghlearning-opentelemetry-sample
 
-[![.NET](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-opentelemetry/actions/workflows/dotnet.yml) [![codecov](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry/graph/badge.svg)](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry)
+[![.NET](https://github.com/gordon-hung/ghlearning-opentelemetry-sample/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-opentelemetry-sample/actions/workflows/dotnet.yml) [![codecov](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry-sample/graph/badge.svg)](https://codecov.io/github/gordon-hung/ghlearning-opentelemetry-sample)
 
 [English](README.md) | **繁體中文**
 
